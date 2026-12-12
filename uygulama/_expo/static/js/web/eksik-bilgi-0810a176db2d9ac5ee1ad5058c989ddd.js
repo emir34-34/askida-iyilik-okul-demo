@@ -1,0 +1,1 @@
+__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),Object.defineProperty(e,"default",{enumerable:!0,get:function(){return o}});var t=r(d[0]),n=r(d[1]),u=r(d[2]);function o(){const o=(0,t.c)(1);let c;return o[0]===Symbol.for("react.memo_cache_sentinel")?(c=(0,u.jsx)(n.OkulBilgisiFormu,{zorunlu:!0}),o[0]=c):c=o[0],c}},771,[811,778,6]);

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0F1220">
+<title>Bluetooth kumanda · Askıda İyilik+</title>
+<style>
+:root{--zemin:#0F1220;--yuzey:#181C2E;--cizgi:#2A3048;--yazi:#F3EFE6;--soluk:#9AA1B8;--sicak:#FFC879;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--zemin);color:var(--yazi);font:17px/1.45 -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 8px}
+.sure{font:700 26px/1 -apple-system,system-ui;font-variant-numeric:tabular-nums;color:var(--sicak)}
+#konum{font-size:15px;color:var(--soluk);text-align:right}
+#baslik{padding:0 18px;font-size:19px;font-weight:700;line-height:1.25}
+#adim{padding:2px 18px 0;font-size:15px;color:var(--sicak);min-height:1.3em}
+#not{flex:1;overflow:auto;margin:10px 12px;padding:14px 16px;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:14px;font-size:21px;line-height:1.5;white-space:pre-line;-webkit-user-select:text;user-select:text}
+#not .adimNotu{display:block;margin-top:.7em;padding-left:.6em;border-left:3px solid var(--sicak)}
+#not .ip{color:var(--soluk);font-style:italic}
+.alt{display:grid;grid-template-columns:1fr 2.2fr;gap:10px;padding:0 12px 12px}
+button{font:700 20px -apple-system,system-ui;border-radius:16px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);min-height:96px;touch-action:manipulation}
+button:active{transform:scale(.97)}
+#ileri{background:var(--sicak);border-color:var(--sicak);color:#1a1408;font-size:26px}
+.ust{display:flex;gap:8px;padding:0 12px 10px}
+.ust button{min-height:44px;font-size:15px;flex:1;border-radius:12px}
+#hata{display:none;margin:0 12px 10px;padding:10px 14px;border-radius:10px;background:#3a1f22;color:#ffb4a8;font-size:15px}
+#hata.var{display:block}
+#bag{position:fixed;inset:0;background:var(--zemin);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:28px;text-align:center;z-index:9}
+#bag h1{font-size:24px;margin:0}#bag p{color:var(--soluk);margin:0;font-size:16px}
+#bag input{font:700 34px -apple-system,system-ui;letter-spacing:.4em;text-align:center;padding:14px;border-radius:14px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi)}
+#bag button{background:var(--sicak);color:#1a1408;border-color:var(--sicak);min-height:72px}
+#bag .h{color:#ffb4a8;min-height:1.4em}
+</style>
+</head>
+<body>
+<div id="bag"><h1>Bluetooth kumanda</h1><p>Mac'te “Sunumu Başlat (Bluetooth)” açık olsun. PIN, Mac'teki sunucu ekranında yazıyor.</p>
+<input id="pinK" inputmode="numeric" maxlength="4" placeholder="PIN" autocomplete="off"><button id="bagla">Bağlan</button><p class="h" id="bagHata"></p></div>
+<header><span class="sure" id="sure">00:00</span><span id="konum">— / —</span></header>
+<div id="baslik">Bağlanıyor…</div>
+<div id="adim"></div>
+<div id="not"></div>
+<div id="hata"></div>
+<div class="ust"><button id="ses">Sesi kapat</button><button id="sonraki" disabled>Sıradaki: —</button></div>
+<div class="alt"><button id="geri" aria-label="Önceki">Geri</button><button id="ileri" aria-label="Sonraki">İleri</button></div>
+<script>var ICERIK = [];</script>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+let N = 0;
+let PIN = new URLSearchParams(location.search).get('pin') || localStorage.getItem('btPin') || '';
+let d = { slayt: 0, adim: 0, ses: true, baslangic: null };
+const kac = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function hata(m) { $('#hata').textContent = m || ''; $('#hata').classList.toggle('var', !!m); }
+function komut(k) {
+  if (navigator.vibrate) navigator.vibrate(12);
+  yaz({ ...k, pin: PIN }).catch(() => hata('Bluetooth bağlantısı koptu. Sayfayı yenileyip yeniden bağlan.'));
+}
+$('#ileri').onclick = () => komut({ tip: 'ileri' });
+$('#geri').onclick = () => komut({ tip: 'geri' });
+$('#ses').onclick = () => komut({ tip: 'ses', ac: !d.ses });
+let son = '';
+function ciz(y) {
+  if (y) d = y;
+  const s = ICERIK[d.slayt], k = d.slayt + ':' + d.adim;
+  if (!s) return;
+  $('#ses').textContent = d.ses ? 'Sesi kapat' : 'Sesi aç';
+  if (k === son) return; son = k;
+  $('#konum').textContent = `${d.slayt + 1} / ${N}`;
+  $('#baslik').textContent = s.baslik;
+  $('#adim').textContent = s.adimlar ? `Adım ${d.adim + 1} / ${s.adimlar.length}` : '';
+  let h = kac(s.not).replace(/\(([^)]+)\)/g, '<span class="ip">($1)</span>').replace(/\[([^\]]+)\]/g, '<span class="ip">[$1]</span>');
+  if (s.notAdim) h += `<span class="adimNotu">${kac(s.notAdim[d.adim] || '')}</span>`;
+  $('#not').innerHTML = h; $('#not').scrollTop = 0;
+  const sa = s.adimlar && d.adim < s.adimlar.length - 1, n = ICERIK[d.slayt + 1];
+  $('#sonraki').textContent = 'Sıradaki: ' + (sa ? `adım ${d.adim + 2}` : n ? n.baslik : 'son');
+}
+const iki = (n) => String(n).padStart(2, '0');
+setInterval(() => { const g = d.baslangic ? Math.floor((Date.now() - d.baslangic) / 1000) : 0; $('#sure').textContent = `${iki(Math.floor(g / 60))}:${iki(g % 60)}`; }, 500);
+// ---- Bluetooth ----
+const SERVIS = 'a5d10000-6b1e-4b8a-9a3c-1f2e3d4c5b6a', GIRIS = 'a5d10001-6b1e-4b8a-9a3c-1f2e3d4c5b6a', CIKIS = 'a5d10002-6b1e-4b8a-9a3c-1f2e3d4c5b6a';
+let giris = null, cihaz = null, parcalar = [], sira = Promise.resolve();
+const kod = new TextEncoder(), coz = new TextDecoder();
+function yaz(o) { sira = sira.then(() => giris.writeValueWithResponse(kod.encode(JSON.stringify(o)))); return sira; }
+function mesaj(m) {
+  if (m.t === 'icerik') { ICERIK = m.d; N = ICERIK.length; son = ''; }
+  else if (m.t === 'durum') { $('#bag').style.display = 'none'; hata(''); ciz(m.d); }
+  else if (m.t === 'pin') { localStorage.removeItem('btPin'); $('#bag').style.display = ''; $('#bagHata').textContent = 'PIN yanlış. Mac ekranındaki PIN\'i gir.'; }
+}
+function geldi(e) {
+  const v = new Uint8Array(e.target.value.buffer);
+  parcalar.push(v.slice(1));
+  if (v[0] === 0) {
+    const t = new Uint8Array(parcalar.reduce((n, p) => n + p.length, 0)); let i = 0;
+    for (const p of parcalar) { t.set(p, i); i += p.length; }
+    parcalar = [];
+    try { mesaj(JSON.parse(coz.decode(t))); } catch (x) {}
+  }
+}
+async function baglan(yeniden) {
+  const bh = $('#bagHata'); bh.textContent = '';
+  if (!navigator.bluetooth) { bh.textContent = 'Bu tarayıcı Bluetooth desteklemiyor. Android\'de Chrome ile aç.'; return; }
+  PIN = $('#pinK').value.trim() || PIN;
+  if (!/^\d{4}$/.test(PIN)) { bh.textContent = '4 haneli PIN\'i gir.'; return; }
+  try {
+    if (!cihaz || !yeniden) { cihaz = await navigator.bluetooth.requestDevice({ filters: [{ services: [SERVIS] }] }); cihaz.addEventListener('gattserverdisconnected', koptu); }
+    bh.textContent = 'Bağlanıyor…';
+    const g = await cihaz.gatt.connect();
+    const s = await g.getPrimaryService(SERVIS);
+    giris = await s.getCharacteristic(GIRIS);
+    const c = await s.getCharacteristic(CIKIS);
+    c.addEventListener('characteristicvaluechanged', geldi);
+    await c.startNotifications();
+    localStorage.setItem('btPin', PIN);
+    await yaz({ tip: 'merhaba', pin: PIN });
+    bh.textContent = '';
+  } catch (x) { bh.textContent = x.name === 'NotFoundError' ? 'Mac bulunamadı ya da seçim iptal edildi. Köprü açık mı?' : 'Bağlanamadı: ' + x.message; }
+}
+function koptu() {
+  hata('Bağlantı koptu, yeniden bağlanıyor…');
+  setTimeout(() => baglan(true).then(() => { if (!giris) { $('#bag').style.display = ''; } }), 1500);
+}
+$('#pinK').value = PIN;
+$('#bagla').onclick = () => baglan(false);
+}
+</script>
+</body>
+</html>

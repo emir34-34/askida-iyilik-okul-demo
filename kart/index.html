@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Askıda İyilik+ · Bağlantılar</title>
+<meta name="description" content="Askıda İyilik+ uygulamasını indir: App Store, Android, web.">
+<meta name="theme-color" content="#F4F0E6">
+<link rel="icon" href="../favicon.png">
+<style>
+:root{--k:#F4F0E6;--m:#1B1A17;--s:#5f5a50;--v:#B8402A;--kart:#FFFDF7;--cizgi:#e4ddcd}
+@media(prefers-color-scheme:dark){:root{--k:#231E1A;--m:#EDE8DC;--s:#a39d90;--v:#E07A5F;--kart:#2d2722;--cizgi:#3b342d}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--k);color:var(--m);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:460px;margin:0 auto;padding:max(44px,env(safe-area-inset-top)) 20px 48px;text-align:center}
+.logo{width:88px;height:88px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+h1{font-size:1.75rem;margin:16px 0 4px;letter-spacing:-.01em}
+.alt{color:var(--s);margin:0 0 28px;font-size:1rem}
+.liste{display:flex;flex-direction:column;gap:12px}
+a.b{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;background:var(--kart);border:1px solid var(--cizgi);color:var(--m);text-decoration:none;text-align:left;transition:transform .12s}
+a.b:active{transform:scale(.98)}
+a.b .s{font-size:1.6rem;width:36px;text-align:center;flex:none}
+a.b b{display:block;font-size:1.02rem}
+a.b small{display:block;color:var(--s);font-size:.88rem;line-height:1.35}
+a.b.one{background:var(--m);border-color:var(--m);color:var(--k)}
+a.b.one small{color:var(--k);opacity:.75}
+.not{margin:26px 0 0;color:var(--s);font-size:.86rem}
+.not a{color:var(--s)}
+.gizli{display:none}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="../logo.svg" alt="Askıda İyilik+ logosu">
+  <h1>Askıda İyilik+</h1>
+  <p class="alt">Okulundaki sorunları birlikte çözün.</p>
+
+  <div class="liste" id="liste">
+    <a class="b" id="ios" href="https://apps.apple.com/tr/app/id6843145391">
+      <span class="s">🍎</span><span><b>iPhone · App Store</b><small>Ücretsiz indir</small></span></a>
+    <a class="b" id="android" href="https://forms.gle/yftogGS4kMk4eJdz8">
+      <span class="s">🤖</span><span><b>Android · Teste katıl</b><small>Formu doldur, seni test listesine ekleyelim</small></span></a>
+    <a class="b" id="play" href="https://play.google.com/apps/testing/com.vapurstudio.askidaiyilik">
+      <span class="s">▶️</span><span><b>Android · Play'den indir</b><small>Test listesine eklendiysen buradan</small></span></a>
+    <a class="b" id="web" href="../uygulama/">
+      <span class="s">🌐</span><span><b>Tarayıcıda aç</b><small>Kurulum yok, hemen kullan</small></span></a>
+    <a class="b" href="../">
+      <span class="s">ℹ️</span><span><b>Uygulama hakkında</b><small>Ne işe yarar, nasıl çalışır</small></span></a>
+  </div>
+
+  <p class="not"><a href="../gizlilik.html">Gizlilik</a> · <a href="../kosullar.html">Koşullar</a></p>
+</main>
+<script>
+// Telefona göre doğru düğmeyi en üste al ve vurgula.
+(function () {
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  var l = document.getElementById('liste');
+  function one(id) { var e = document.getElementById(id); e.classList.add('one'); l.insertBefore(e, l.firstChild); }
+  if (ios) one('ios');
+  else if (android) { l.insertBefore(document.getElementById('play'), l.firstChild); one('android'); }
+})();
+</script>
+</body>
+</html>
